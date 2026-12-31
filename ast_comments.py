@@ -31,6 +31,9 @@ _CONTAINER_ATTRS = ["body", "handlers", "orelse", "finalbody", "cases"]
 
 
 def parse(source: _t.Union[str, bytes, ast.AST], *args, **kwargs) -> ast.AST:
+    # Python 3.14 validates AST inputs and rejects the extra Comment nodes.
+    if isinstance(source, ast.AST) and any(isinstance(n, Comment) for n in ast.walk(source)):
+        return source
     tree = ast.parse(source, *args, **kwargs)
     if isinstance(source, (str, bytes)):
         _enrich(source, tree)

@@ -231,14 +231,12 @@ def test_comment_to_class():
     assert isinstance(class_body[3], ast.FunctionDef)
 
 
-@pytest.mark.xfail(
-    sys.version_info >= (3, 14),
-    reason="https://github.com/t3rn0/ast-comments/issues/31",
-)
 def test_parse_again():
     """We can parse AstNode objects."""
     source = """hello = 'hello' # comment to hello"""
-    nodes = parse(parse(source)).body
+    tree = parse(source)
+    nodes = parse(tree).body
+    assert len(nodes) == 2
     assert isinstance(nodes[1], Comment)
     assert nodes[1].inline
 
